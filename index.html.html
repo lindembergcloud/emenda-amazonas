@@ -1,0 +1,131 @@
+# Atualizando o arquivo HTML com os 3 valores fornecidos pelo usuário
+
+html_content_custom = """
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Mapa Interativo do Amazonas</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <style>
+    #map {
+      height: 600px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <h2>Mapa Interativo do Amazonas</h2>
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    // Inicializar o mapa centralizado no Amazonas
+    var map = L.map('map').setView([-3.4653, -62.2159], 5);
+
+    // Camada base
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    // Valores fornecidos
+    const valores = {
+      "Alvarães": 15100024,
+  "Amaturá": 2500000,
+  "Anamã": 6382000,
+  "Anori": 10411699,
+  "Apuí": 8331873,
+  "Atalaia do Norte": 4100055,
+  "Autazes": 17500060,
+  "Barcelos": 6371000,
+  "Barreirinha": 5500000,
+  "Benjamin Constant": 7900055,
+  "Beruri": 2000055,
+  "Boa Vista do Ramos": 2800000,
+  "Boca do Acre": 2000000,
+  "Borba": 4050055,
+  "Caapiranga": 8300055,
+  "Canutama": 2000000,
+  "Carauari": 13343957,
+  "Careiro": 63285893,
+  "Careiro da Várzea": 6483879,
+  "Coari": 77524610.83,
+  "Codajás": 5300055,
+  "Eirunepé": 11182500,
+  "Envira": 6675055,
+  "Fonte Boa": 9100000,
+  "Guajará": 3000055,
+  "Humaitá": 9758957,
+  "Ipixuna": 8800055,
+  "Iranduba": 6020905,
+  "Itacoatiara": 13750000,
+  "Itamarati": 22682206,
+  "Itapiranga": 4555235,
+  "Japurá": 7500055,
+  "Juruá": 18476740,
+  "Jutaí": 14680010,
+  "Lábrea": 9800055,
+  "Manacapuru": 91423700,
+  "Manaquiri": 4329056,
+  "Manaus": 145562053.73,
+  "Manicoré": 17289234,
+  "Maraã": 6759874,
+  "Maués": 39247461,
+  "Nhamundá": 17795261,
+  "Nova Olinda do Norte": 6421640,
+  "Novo Airão": 7550005,
+  "Novo Aripuanã": 4300055,
+  "Parintins": 41965733,
+  "Pauini": 5000055,
+  "Presidente Figueiredo": 4950055,
+  "Rio Preto da Eva": 25545910,
+  "Santa Isabel do Rio Negro": 7957104,
+  "Santo Antônio do Içá": 6600000,
+  "São Gabriel da Cachoeira": 6905139,
+  "São Paulo de Olivença": 23599947,
+  "São Sebastião do Uatumã": 3000000,
+  "Silves": 7873100,
+  "Tabatinga": 14531114,
+  "Tapauá": 15175000,
+  "Tefé": 38222466,
+  "Tonantins": 9275000,
+  "Uarini": 3535055,
+  "Urucará": 6974265,
+  "Urucurituba": 3900000
+    };
+
+    // Função para colorir conforme o valor
+    function getColor(valor) {
+      return valor > 7000000 ? '#084081' :
+             valor > 6800000 ? '#0868ac' :
+             valor > 6500000 ? '#2b8cbe' :
+             valor > 6000000 ? '#4eb3d3' :
+                               '#7bccc4';
+    }
+
+    // Carregar GeoJSON dos municípios do Amazonas
+fetch("https://raw.githubusercontent.com/tbrugz/geodata-br/master/geojson/geojs-13-mun.json")
+  .then(res => res.json())
+  .then(data => {
+    L.geoJSON(data, {
+      style: function(feature) {
+        let nome = feature.properties.name;   // <<< corrigido
+        let valor = valores[nome] || 0;
+        return {
+          color: "#333",
+          weight: 1,
+          fillColor: getColor(valor),
+          fillOpacity: 0.7
+        };
+      },
+      onEachFeature: function (feature, layer) {
+        let nome = feature.properties.name;   // <<< corrigido
+        let valor = valores[nome] ? valores[nome].toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'}) : "Sem valor";
+        layer.bindTooltip(`<b>${nome}</b><br>Valor empenhado: ${valor}`);
+      }
+    }).addTo(map);
+  });
+
+  </script>
+</body>
+</html>
